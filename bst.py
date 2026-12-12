@@ -103,13 +103,13 @@ class BSTNode:
                 return self.right
             if self.right is None:
                 return self.left
-            # two children: copy the in-order successor here, then remove it from the right side
-            successor = self.right
-            while successor.left is not None:
-                successor = successor.left
-            self.key = successor.key
-            self.value = successor.value
-            self.right = self.right.remove(successor.key)
+            # two children: copy the in-order predecessor (max of left side) here, then remove it from the left side
+            predecessor = self.left
+            while predecessor.right is not None:
+                predecessor = predecessor.right
+            self.key = predecessor.key
+            self.value = predecessor.value
+            self.left = self.left.remove(predecessor.key)
         self._update_weight()
         return self
 
