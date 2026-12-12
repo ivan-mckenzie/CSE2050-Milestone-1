@@ -59,7 +59,8 @@ class TestBST(unittest.TestCase):
 
     def test_remove_two_children(self):
         root = make_tree().remove(30)
-        self.assertEqual(root.get(30).key if False else root.get(40).key, 40)
+        self.assertEqual(root.get(40).key, 40)
+        self.assertEqual(root.get(20).key, 20)
         with self.assertRaises(KeyError):
             root.get(30)
 
@@ -182,10 +183,28 @@ class TestStoreMilestone5(unittest.TestCase):
         self.assertEqual(self.store.process_priority_order().get_id(), order.get_id())
         self.assertIsNone(self.store.process_priority_order())
 
+    def test_rush_order_not_processed_again_as_normal(self):
+        self.store.add_customer(Customer("C1", "person1"))
+        self.store.add_customer(Customer("C2", "person2"))
+        self.store.find_customer("C1").get_cart().add_product(Product("P1", "A", 1.0))
+        rush = self.store.checkout("C1")
+        self.store.find_customer("C2").get_cart().add_product(Product("P2", "B", 2.0))
+        normal = self.store.checkout("C2")
+        self.assertTrue(self.store.add_priority_order(rush.get_id(), 2))
+        self.assertFalse(self.store.add_priority_order(rush.get_id(), 1))
+        self.assertEqual(self.store.process_next_order().get_id(), normal.get_id())
+        self.assertIsNone(self.store.process_next_order())
+        self.assertEqual(self.store.process_priority_order().get_id(), rush.get_id())
+
+    def test_same_price_products_share_node(self):
+        self.store.add_product(Product("P400", "Pad", 50.0))
+        self.assertEqual(self.store.find_product_at_or_below_price(50).get_id(), "P100")
+        self.assertEqual(self.store.find_product_at_or_above_price(30).get_id(), "P100")
+
     def test_m4_methods_still_work(self):
         self.assertEqual(self.store.find_product("P100").get_name(), "Keyboard")
         self.store.merge_sort_products()
-        self.assertEqual(self.store.quick_select_product(0).get_id(), "P200")
+        self.assertEqual(self.store.quick_select_product(1).get_id(), "P100")
 
 
 if __name__ == '__main__':
