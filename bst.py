@@ -50,9 +50,9 @@ class BSTNode:
                 self.right = self.right.put(key, value)
         self._update_weight()
 
-        # an empty side is compared as weight 1, so small trees (e.g. 2 nodes) never rotate
-        left_weight = max(_weight(self.left), 1)
-        right_weight = max(_weight(self.right), 1)
+        # compare weight + 1 on each side so an empty side counts as 1 and small trees don't rotate
+        left_weight = _weight(self.left) + 1
+        right_weight = _weight(self.right) + 1
         if left_weight >= 4 * right_weight:
             return self.rotate_right(None)
         if right_weight >= 4 * left_weight:
